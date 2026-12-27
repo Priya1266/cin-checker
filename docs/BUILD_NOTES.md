@@ -28,4 +28,6 @@ New Registrar codes from February 2026 (such as `DC`, `MR`). A list built from o
 Official verification through a licensed data source; FCRN support; NIC industry names.
 
 ## My own changes and review
-_Fill this in with what you checked or changed yourself._
+I have created the CIN checker, tested its main features and sorted out any issues I had. I ran the program locally to make sure all the tests were ok.
+When I finished I pushed the project up to GitHub and then used GitHub pages to deploy it. I also did the README and made sure the site worked.
+In general I have learnt about developing, testing and putting code into GitHub and deploying a web app.
