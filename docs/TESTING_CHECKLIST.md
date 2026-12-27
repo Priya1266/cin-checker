@@ -1,0 +1,15 @@
+# Manual checklist before submitting
+- [ ] `node --test` ends with `fail 0`
+- [ ] Validate with an empty box shows a message
+- [ ] Load example shows valid, invalid, note and repeat results
+- [ ] Lowercase and extra spaces are accepted
+- [ ] Each filter shows the right entries
+- [ ] CSV opens correctly in Excel
+- [ ] Copy results pastes into columns
+- [ ] Editing input after validation marks results stale and disables Copy results / Download CSV
+- [ ] Re-validating refreshes results and re-enables Copy results / Download CSV
+- [ ] Clear resets the page
+- [ ] Ctrl + Enter validates
+- [ ] Looks right on a phone
+- [ ] Live link works in a private window
+- [ ] Look up two or three numbers on the MCA portal and compare

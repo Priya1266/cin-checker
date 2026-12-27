@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CIN Checker — bulk CIN and LLPIN validator</title>
+  <meta name="description" content="Check and decode many Indian CINs and LLPINs at once. Runs in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="./">
+        <img src="favicon.svg" alt="" width="32" height="32">
+        <span><strong>CIN Checker</strong><small>Built for the FileSure assignment</small></span>
+      </a>
+      <span class="badge">Runs in your browser</span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <h1>Check company and LLP numbers in bulk</h1>
+      <p>Paste CINs and LLPINs to see which are correctly formed, what is wrong with the rest, and what each one tells you.</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="panel input-panel" aria-labelledby="input-label">
+      <div class="panel__head">
+        <label id="input-label" for="input">Identifiers</label>
+        <span class="hint" id="input-hint">One per line</span>
+      </div>
+      <textarea id="input" rows="8" spellcheck="false" autocomplete="off" autocapitalize="characters"
+        aria-describedby="input-hint" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="validate">Validate</button>
+        <button type="button" class="btn" id="example">Load example</button>
+        <button type="button" class="btn btn--quiet" id="clear">Clear</button>
+        <span class="count" id="line-count">0 entries</span>
+      </div>
+      <p class="message" id="message" role="alert" hidden></p>
+    </section>
+
+    <p class="disclaimer"><strong>Format check only.</strong> A valid result does not confirm that a company or LLP exists or is active. Confirm on the <a href="https://www.mca.gov.in/" target="_blank" rel="noopener">MCA portal</a>.</p>
+
+    <section id="empty" class="empty">
+      <h2>How to read a CIN</h2>
+      <ol class="anatomy">
+        <li><code>L</code><span>Listed or unlisted</span></li>
+        <li><code>17110</code><span>Industry code</span></li>
+        <li><code>MH</code><span>State / Registrar</span></li>
+        <li><code>1973</code><span>Year</span></li>
+        <li><code>PLC</code><span>Company type</span></li>
+        <li><code>019786</code><span>Registration no.</span></li>
+      </ol>
+      <p>An LLPIN, such as <code>AAA-1234</code>, is three letters, a hyphen and four digits. It does not carry a state or year.</p>
+    </section>
+
+    <div id="loading" class="loading" role="status" hidden><span class="spinner"></span>Checking entries…</div>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" class="sr-only">Results</h2>
+      <dl class="stats" id="stats" aria-live="polite"></dl>
+      <p class="message message--stale" id="stale" hidden>The input has changed. Press Validate to update these results.</p>
+      <div class="toolbar">
+        <div class="filters" id="filters" role="group" aria-label="Filter results"></div>
+        <div class="toolbar__actions">
+          <button type="button" class="btn btn--small" id="copy" disabled>Copy results</button>
+          <button type="button" class="btn btn--small" id="download" disabled>Download CSV</button>
+        </div>
+      </div>
+      <ul class="cards" id="cards"></ul>
+      <button type="button" class="btn more" id="more" hidden></button>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Independent assignment project. Not an official FileSure or Ministry of Corporate Affairs product. Your entries are not sent anywhere.</p>
+  </footer>
+  <noscript><p class="wrap">This tool needs JavaScript.</p></noscript>
+</body>
+</html>
