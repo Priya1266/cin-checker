@@ -1,94 +1,193 @@
 # CIN Checker
 
-Bulk format checker and decoder for Indian Corporate Identity Numbers (CINs) and LLP Identification Numbers (LLPINs).
-An independent assignment project; not an official FileSure or MCA product.
+**Live demo:** https://priya1266.github.io/cin-checker/
 
-**Live demo:** _add your link after deployment_
+A browser-based bulk format checker and decoder for Indian Corporate Identity Numbers (CINs) and LLP Identification Numbers (LLPINs).
+
+This is an independent assignment project. It is not an official FileSure or Ministry of Corporate Affairs (MCA) product, and it does not verify whether a company or LLP exists or is active.
 
 ## Features
-- Many entries at once (up to 10,000), one per line
-- Every problem in a CIN reported together, with character positions and the bad parts highlighted
-- Listing status, state / Registrar, year, company type, industry code and registration number
-- Duplicate detection, filters, CSV download, copy to spreadsheet
-- Responsive, keyboard friendly (Ctrl/Cmd + Enter), runs entirely in the browser
+
+- Validate multiple CINs and LLPINs at once (up to 10,000 entries), one identifier per line.
+- Report multiple CIN format issues together, including character positions and highlighted segments.
+- Decode CIN details such as listing status, state / Registrar of Companies (RoC), incorporation year, company type, industry code and registration number.
+- Detect duplicate entries.
+- Filter results by valid, invalid, entries with notes and repeated entries.
+- Copy results as tab-separated values or download them as CSV.
+- Handle common copy-and-paste artefacts, including lowercase letters, zero-width characters and Unicode dashes.
+- Responsive, keyboard-friendly interface. `Ctrl + Enter` (Windows/Linux) or `Cmd + Enter` (macOS) runs validation.
+- Runs entirely in the browser; submitted identifiers are not sent to a backend.
 
 ## Technology
-HTML, CSS and JavaScript (ES modules). Tests use Node's built-in `node:test`. No framework, dependencies, backend or build step.
 
-## Architecture
+- HTML
+- CSS
+- JavaScript (ES modules)
+- Node.js built-in test runner (`node:test`)
+
+No third-party runtime dependencies or build step are required.
+
+## Project structure
+
+```text
+cin-checker/
+├── index.html
+├── favicon.svg
+├── css/
+│   └── styles.css
+├── js/
+│   ├── core/
+│   │   ├── analyzer.js
+│   │   ├── cinValidator.js
+│   │   ├── inputProcessor.js
+│   │   ├── issues.js
+│   │   └── llpinValidator.js
+│   ├── data/
+│   │   ├── companyTypes.js
+│   │   └── states.js
+│   ├── export/
+│   │   └── csv.js
+│   ├── ui/
+│   │   ├── actions.js
+│   │   ├── dom.js
+│   │   └── render.js
+│   └── main.js
+├── docs/
+│   ├── BUILD_NOTES.md
+│   ├── DEPLOYMENT.md
+│   └── TESTING_CHECKLIST.md
+├── tests/
+│   ├── analyzer.test.js
+│   ├── cin.test.js
+│   └── llpin.test.js
+├── package.json
+└── README.md
 ```
-text -> inputProcessor -> analyzer -> cinValidator / llpinValidator -> results -> ui/render, export/csv
+
+## How it works
+
+```text
+Input
+  └── inputProcessor
+        └── analyzer
+              ├── cinValidator
+              └── llpinValidator
+        └── UI rendering and export
 ```
+
 | Path | Responsibility |
 | --- | --- |
-| `js/data/` | State / RoC codes and company type codes |
-| `js/core/inputProcessor.js` | Split lines, clean text, guess CIN or LLPIN |
-| `js/core/cinValidator.js` | CIN rules, warnings, decoding |
-| `js/core/llpinValidator.js` | LLPIN rules |
-| `js/core/analyzer.js` | Duplicates and summary counts |
-| `js/export/csv.js` | CSV and tab-separated output |
-| `js/ui/`, `js/main.js` | Page rendering and events |
+| `js/data/` | State / RoC codes and company-type codes |
+| `js/core/inputProcessor.js` | Splits input into lines, normalises supported copy-and-paste artefacts and identifies the likely identifier type |
+| `js/core/cinValidator.js` | Checks CIN segments, reports issues and decodes details |
+| `js/core/llpinValidator.js` | Checks LLPIN structure |
+| `js/core/analyzer.js` | Coordinates validation, duplicate detection and summary counts |
+| `js/export/csv.js` | Creates CSV and tab-separated output, including spreadsheet-formula safeguards |
+| `js/ui/` and `js/main.js` | Browser interface, rendering and event handling |
+| `tests/` | Automated tests for the validation and analysis modules |
 
-`core` and `export` never touch the page, so they are tested directly in Node.
+The core validation and export modules do not depend on the browser DOM, so they can be tested directly with Node.js.
 
-## CIN format (21 characters)
-`L 17110 MH 1973 PLC 019786`
+## CIN format checked by this project
 
-| Position | Meaning | Rule used here |
+The project checks the 21-character CIN structure:
+
+```text
+L 17110 MH 1973 PLC 019786
+│ └─┬─┘ │  └┬┘ └┬┘ └──┬──┘
+│   │   │   │   │     └─ Registration number (6 digits)
+│   │   │   │   └─────── Company type (3 characters)
+│   │   │   └─────────── Year of incorporation (4 digits)
+│   │   └─────────────── State / RoC code (2 characters)
+│   └─────────────────── Industry code (5 digits)
+└─────────────────────── Listing status (L or U)
+```
+
+| Position | Meaning | Rule used by this project |
 | --- | --- | --- |
 | 1 | Listing status | `L` or `U` |
-| 2-6 | Industry (NIC) code | 5 digits |
-| 7-8 | State / Registrar of Companies | Must be in `js/data/states.js` |
-| 9-12 | Year of incorporation | 1850 to the current year |
-| 13-15 | Company type | PLC PTC OPC GOI SGC NPL FTC FLC GAP GAT ULL ULT |
-| 16-21 | Registration number | 6 digits, not all zero |
+| 2–6 | Industry (NIC) code | Five digits |
+| 7–8 | State / Registrar code | Must exist in `js/data/states.js` |
+| 9–12 | Incorporation year | 1850 through the current year used by the validator |
+| 13–15 | Company type | Must exist in `js/data/companyTypes.js` |
+| 16–21 | Registration number | Six digits and not `000000` |
 
-New Registrar offices opened from 16 February 2026. The `DC` and `MR` samples used here were found in third-party company listings; the government announcement confirms the new offices, but does not publish or confirm these CIN code mappings. `ME`, `UW` and `WR` are included from secondary reference lists only. Treat all five mappings as provisional until confirmed against authoritative MCA records.
+The validator reports structural problems and can report notes for unusual combinations. The code lists are maintained as project data and may not be complete.
 
-## LLPIN format
-Three letters, a hyphen, four digits (`AAA-1234`). It encodes no state, year or listing status. No check digit is known.
+### Registrar-code evidence
 
-## Validation methodology
-- **Invalid:** breaks a structural rule or uses a code that is not in the lists.
-- **Note:** allowed but unusual (listed + private type, OPC before 2014, 2026 Registrar code with an older year, code backed only by secondary sources, LLPIN ending 0000).
-- **Existence is never checked.** No free official verification API is used.
+New Registrar offices were announced to start operating from 16 February 2026. The `DC` and `MR` examples included in this project were found in third-party company listings; the government announcement confirms the new offices but does not itself publish or confirm these CIN code mappings. `ME`, `UW` and `WR` are included from secondary reference lists only.
 
-Input handling: lines are trimmed, ASCII letters upper-cased, zero-width characters removed and Unicode dashes converted to hyphens. Spaces or punctuation inside a number make it invalid.
+In `js/data/states.js`:
 
-## Limitations
-- A "valid format" number may not exist. A single wrong digit that still fits the format cannot be detected.
-- Government publications describe the 21-character CIN structure and its segments, but this research did not find a single current, comprehensive MCA-published list of every valid RoC/state code and company-type code. The code lists may therefore be incomplete; each RoC/state code is marked `observed` or `secondary` in `js/data/states.js`. Here, `observed` means a sample was found in a public listing/document, not that MCA has officially published the code mapping.
-- The CIN shows details as encoded. Listing status or registered office may have changed since it was issued.
-- The industry code is checked for digits only (several NIC editions are in use).
-- The "not 000000" and year-range rules are this project's own sanity checks.
-- Foreign company numbers (FCRN) are recognised but not validated.
+- `observed` means a sample CIN was found in a public listing or document checked during research. It does **not** mean MCA has officially published or endorsed the mapping.
+- `secondary` means the code was taken from a secondary reference list and a sample CIN was not independently checked during this research.
+
+Treat these mappings as provisional until confirmed against authoritative MCA records.
+
+## LLPIN format checked by this project
+
+The project checks the assignment's example structure of three letters, a hyphen and four digits:
+
+```text
+AAA-1234
+```
+
+An LLPIN does not encode the state, incorporation year or listing status in this format. The project does not use a check digit.
+
+## Validation approach and limitations
+
+- **Invalid** means an identifier fails one of the structural or code-list checks implemented by this project.
+- **Notes** flag combinations that may be unusual but are not rejected because the available evidence is not conclusive.
+- A format-valid identifier is not proof that a company or LLP exists, is active, or is correctly represented in current MCA records.
+- A single incorrect character may still produce a structurally valid identifier; this project does not verify identifiers against a live MCA database.
+- The state / RoC and company-type lists may be incomplete or change over time.
+- The industry segment is checked for five digits; the project does not map it to a specific NIC edition or industry description.
+- The `000000` registration-number rejection and the year range are sanity checks implemented by this project.
+- Foreign Company Registration Numbers (FCRNs) are recognised but are not validated.
+- Listing status and registered-office information encoded in an identifier may not reflect later changes.
 
 ## Run locally
-Needs [Node.js](https://nodejs.org/) 20 or newer.
+
+Requirements: [Node.js](https://nodejs.org/) 20 or newer.
+
+1. Clone or download this repository.
+2. Open a terminal in the project directory.
+3. Start the local server:
+
+```bash
+npm start
 ```
-npm start      # http://localhost:3000
+
+4. Open http://localhost:3000 in a browser.
+
+Run the automated tests:
+
+```bash
 npm test
 ```
-No `npm install` is needed. Opening `index.html` by double-click will not work, because browsers block JavaScript modules from `file://`.
+
+No `npm install` is needed because the project has no third-party dependencies.
+
+Opening `index.html` directly with a `file://` URL may not work because browsers restrict JavaScript ES modules opened that way. Use the local server instead.
 
 ## Deployment
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+The live demo is hosted using GitHub Pages:
+
+https://priya1266.github.io/cin-checker/
+
+For deployment instructions, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## References
-Checked during development (December 2026):
-- [Government of India, Annual Survey of Industries manual: CIN structure and segments](https://des.delhi.gov.in/sites/default/files/DES/generic_multiple_files/asi_manual_2022-23.pdf)
-- [National Single Window System user guide: CIN is a 21-character identifier](https://www.nsws.gov.in/s3fs/2022-05/Fill%20Common%20Registration%20Form.pdf)
-- [PIB: new Regional Directorates and Registrars from 16 February 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210213&reg=3&lang=1)
-- [FalconEbiz: CIN format, state and type codes](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html) (secondary)
-- [IncorpX: CIN structure](https://www.incorpx.io/blog/cin-number-format-meaning-explained) and [LLPIN](https://www.incorpx.io/blog/llpin-llp-identification-number) (secondary)
-- [Wikipedia: Corporate Identification Number](https://en.wikipedia.org/wiki/Corporate_Identification_Number) (overview)
 
-Example identifiers used in tests:
-- Reliance: [NSE filing](https://nsearchives.nseindia.com/corporate/RELIANCE_30112023185917_LossOfCert29112023.pdf)
-- TCS: [annual return](https://www.tcs.com/content/dam/tcs/pdf/discover-tcs/investor-relations/faq/annual-return-2025-2026.pdf)
-- HDFC Bank, Power Finance Corporation: [AMFI list](https://www.amfiindia.com/Themes/Theme1/downloads/EmpiricalListofGroupCompanieswithGIN_withoutPAN-20231103.pdf)
-- KPIT: [NSE filing](https://nsearchives.nseindia.com/corporate/KPITTECH_30012026231440_coverpostal_Signed.pdf)
-- TG example: [IBBI list](https://ibbi.gov.in/uploads/unclaimeddeposits/Details%20of%20unclaimed%20dividends%20undistributed%20proceeds%20deposited%20into%20Corporate%20Liquidation%20Account%20as%20on%2030th%20June%202025.pdf)
-- TZ, DC, MR examples (third-party listings): [Tofler](https://tofler.in/lakshmi-machine-works-limited/company/L29269TZ1962PLC000463), [Tracxn](https://tracxn.com/d/legal-entities/india/sitac-dc-private-limited/__ACTloZeyTMgZTUbBGD_mlRxMQo5k23N772nD7wa983M), [IndiaFilings](https://www.indiafilings.com/search/enventil-private-limited-cin-U28192MR2026PTC473804)
+Research checked during development (December 2026):
 
-Other test values are made-up format fixtures and are not claimed to be real companies. `AAA-1234` is the assignment's example.
+- [Government of India, Annual Survey of Industries manual](https://des.delhi.gov.in/sites/default/files/DES/generic_multiple_files/asi_manual_2022-23.pdf) — reference describing the CIN structure and segments.
+- [National Single Window System — Common Registration Form user guide](https://www.nsws.gov.in/s3fs/2022-05/Fill%20Common%20Registration%20Form.pdf) — describes CIN as a 21-character identifier.
+- [PIB: New Regional Directorates and Registrars from 16 February 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210213&reg=3&lang=1) — announcement about new Registrar offices; it does not provide a complete CIN code mapping.
+- [FalconEbiz: CIN number meaning, format and state codes](https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html) — secondary reference.
+- [IncorpX: CIN structure](https://www.incorpx.io/blog/cin-number-format-meaning-explained) and [LLPIN structure](https://www.incorpx.io/blog/llpin-llp-identification-number) — secondary references.
+- [Wikipedia: Corporate Identification Number](https://en.wikipedia.org/wiki/Corporate_Identification_Number) — general overview.
+
+Examples used in tests were sourced from publicly available company, exchange or regulator documents/listings where noted in `tests/cin.test.js` and the code comments. Other test values are synthetic format fixtures and are not claimed to represent real companies. `AAA-1234` is the assignment's example.
